@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const ROOT = new URL('../src/', import.meta.url);
-const ORDER = ['core/model.js', 'library/components.js', 'geometry/parametric.js', 'library/stations.js', 'core/ops.js', 'manufacturing/bom.js', 'procurement/pr.js', 'validation/dfm.js'];
-const ctx = { console, Date, Math, JSON }; ctx.globalThis = ctx; vm.createContext(ctx);
+const ORDER = ['core/model.js', 'library/components.js', 'geometry/parametric.js', 'library/stations.js', 'core/ops.js', 'manufacturing/bom.js', 'procurement/pr.js', 'validation/dfm.js', 'documents/package.js'];
+const ctx = { console, Date, Math, JSON, TextEncoder }; ctx.globalThis = ctx; vm.createContext(ctx);
 ORDER.forEach((f) => vm.runInContext(readFileSync(new URL(f, ROOT), 'utf8'), ctx, { filename: f }));
 const E = ctx.EOS;
 const res = []; let sec = '';
@@ -127,6 +127,15 @@ S_('Import, migration and rejection');
   const S = store(); let msg = '';
   try { S.replace(Object.assign(JSON.parse(JSON.stringify(project)), { instances: [{ id: 'bad id', comp: 'x' }] })); } catch (e) { msg = e.message; }
   check('a malformed project is rejected with reasons, and the current one is kept', /rejected/.test(msg) && S.project.instances.length === 0);
+}
+
+S_('Engineering package');
+{
+  check('CRC-32 of "123456789" is cbf43926 (ZIP writer)', E.pkg.crc32(new TextEncoder().encode('123456789')).toString(16) === 'cbf43926');
+  const S = store(); E.ops.applyTemplate(S, 'cut'); const k = E.pkg.build(S.project);
+  const st = k.manifest.items.map((x) => x.status);
+  check('the manifest lists all 37 package documents, each generated, generated with open items, or not available with a reason', k.manifest.items.length === 37 && st.every((s) => ['generated', 'generated-with-open-items', 'not available'].includes(s)) && k.manifest.items.filter((x) => x.status === 'not available').every((x) => x.note.length > 5));
+  check('every generated item has its file in the package; nothing unavailable has one', k.manifest.items.every((x) => (x.status === 'not available') === !x.file) && k.manifest.items.filter((x) => x.file).every((x) => k.files.some((f) => f.name === x.file)));
 }
 
 const fail = res.filter((r) => !r.ok).length;
