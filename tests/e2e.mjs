@@ -1107,17 +1107,18 @@ try {
   await pg.waitForSelector('#v3dreal .twinframe', { timeout: 15000 }).catch(() => {});
   check('the viewer’s Realistic mode shows the twin for these platforms, with a way to open the full simulation', await pg.evaluate(() => !!document.querySelector('#v3dreal .twinframe') && !!document.querySelector('#v3dreal .twinopen')));
   await pg.evaluate(() => vrealSet(false));
+  check('no script errors with the twins', pg.errors.length === 0, pg.errors.join(' | '));
+  await pg.close();
+  /* each simulation on its own, after the page above (two live WebGL twins) is closed so they do not compete for CPU */
   const t5 = [];
   for (const k of ['semi', 'pcb', 'fiber', 'mw']) {
     const tp = await browser.newPage(); const errs = []; tp.on('pageerror', (e) => errs.push(e.message));
-    await tp.goto(BASE.replace(/[^/]*$/, '') + 'twin/' + k + '.html?embed=1', { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const ok = await tp.waitForSelector('html[data-twin-ready]', { timeout: 45000 }).then(() => true).catch(() => false);
+    await tp.goto(BASE.replace(/[^/]*$/, '') + 'twin/' + k + '.html?embed=1', { waitUntil: 'commit', timeout: 120000 });
+    const ok = await tp.waitForSelector('html[data-twin-ready]', { timeout: 120000 }).then(() => true).catch(() => false);
     const csp = await tp.evaluate(() => /script-src 'self'/.test((document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || '') && !document.querySelector('script:not([src])'));
     t5.push({ k, ok, csp, errs: errs.length }); await tp.close();
   }
   check('all four V8 simulations load on their own under a strict CSP, with no inline script and no errors', t5.every((x) => x.ok && x.csp && !x.errs), JSON.stringify(t5));
-  check('no script errors with the twins', pg.errors.length === 0, pg.errors.join(' | '));
-  await pg.close();
 
   /* ------------------------------------------------------------------ */
   sec('Engineering Studio (V8 workspaces)');
@@ -1131,7 +1132,7 @@ try {
     check('the Engineering Studio opens for an internal session, with the four V8 machines, Compare, Studio and Custom Machine Builder', s1.unlocked && /LMS-SEMI\|LMS-PCB\|FLM-25\|µWELD\|Compare/.test(s1.nav) && /Engineering Studio/.test(s1.nav) && /Custom Machine Builder/.test(s1.nav) && s1.back, JSON.stringify(s1));
     check('it keeps a strict CSP: no inline script, thumbnails and simulations load from twin/', s1.csp && s1.thumbs, JSON.stringify(s1));
     await sp.evaluate(() => document.querySelector('#nav button[data-go="fiber"]').click());
-    await sp.waitForFunction(() => getComputedStyle(document.getElementById('loading')).display === 'none', null, { timeout: 60000 }).catch(() => {});
+    await sp.waitForFunction(() => getComputedStyle(document.getElementById('loading')).display === 'none', null, { timeout: 120000 }).catch(() => {});
     const s2 = await sp.evaluate(() => ({ src: document.getElementById('sim').getAttribute('src'), tabs: document.querySelectorAll('#tabs button').length, ready: getComputedStyle(document.getElementById('loading')).display === 'none' }));
     check('a machine opens its digital twin from twin/ with the ten-tab twin panel', s2.src === 'twin/fiber.html' && s2.tabs === 10 && s2.ready, JSON.stringify(s2));
     for (const name of ['Engineering Studio', 'Custom Machine Builder']) {
