@@ -1,0 +1,149 @@
+{
+ "at": "2026-11-28T17:54:04.411Z",
+ "results": [
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "semi: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "pcb: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "fiber: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "mw: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "cut: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "solder: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "clean: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Every equipment template in the UI",
+   "name": "line: stations built, rendered in WebGL, BOM table filled, no errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Blank station: the common engineering workflow",
+   "name": "frame, plate with a 4 × 3 hole pattern, servo axis, fixture, laser, head, cabinet and two routes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Blank station: the common engineering workflow",
+   "name": "raising the plate raises the axis and the fixture mounted on it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Blank station: the common engineering workflow",
+   "name": "duplicating the station duplicates its BOM lines (routes stay with the original)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Blank station: the common engineering workflow",
+   "name": "a recorded BOM review is invalidated when a hole pattern changes the BOM",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Blank station: the common engineering workflow",
+   "name": "no script errors in the workflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Workspaces",
+   "name": "all bottom workspaces render without errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Workspaces",
+   "name": "the SCM requisition CSV downloads, labelled DRAFT, with stable BOM ids and open items",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Workspaces",
+   "name": "the engineering package downloads as a valid ZIP with its manifest, BOM, PR draft, DFM report and a viewport image",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Workspaces",
+   "name": "costing says incomplete and does not show a total as the equipment cost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Workspaces",
+   "name": "clicking a BOM assembly row selects that component in 3D",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Workspaces",
+   "name": "visual modes, explode, section and orthographic views run on the same geometry without errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Import, persistence, fallback and cleanup",
+   "name": "the browser's saved V8R5 concept imports into the common model, and the original record is left untouched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Import, persistence, fallback and cleanup",
+   "name": "the project persists across a reload (teal-eos-project-v1)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Import, persistence, fallback and cleanup",
+   "name": "the viewport disposes of its renderer, geometry and materials without error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Import, persistence, fallback and cleanup",
+   "name": "without WebGL the software fallback draws the project's own geometry (plan and elevation)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sec": "Large project",
+   "name": "28 stations, 144 components, 783 BOM lines: duplicate 904 ms, BOM + DFM 3 ms, 1153 meshes",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
