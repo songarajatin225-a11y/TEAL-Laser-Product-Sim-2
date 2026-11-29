@@ -180,6 +180,11 @@ function part(geo, mat, x, y, z, parent, { rot = [0, 0, 0], scale = [1, 1, 1], m
   if (parent) parent.add(m);
   return m;
 }
+/* hardware, built as the real parts are (see detail3d.js for the library versions):
+   a barrel hinge with its leaf, an ISO 4762 socket screw head (Ø 1.7 d), a cable gland */
+function hinge(x, y, z, h, M, parent) { cyl(5, h, M.chrome, x, y, z, parent, "y", 14); box(14, h * 0.9, 2, M.steel, x - 7 * Math.sign(x || 1), y, z - 2, parent, { cast: false }); }
+function screwHead(d, x, y, z, axis, M, parent) { cyl(d * 0.85, d * 0.9, M.steel, x, y, z, parent, axis, 14); }
+function gland(x, y, z, M, parent) { cyl(11, 12, M.paintDark, x, y, z, parent, "y", 6); cyl(9, 10, M.paintDark, x, y - 10, z, parent, "y", 18); cyl(5, 34, M.cable, x, y - 28, z, parent, "y", 12); }
 
 /* ---- the machine ----------------------------------------------------------------------- */
 function buildMachine(cfg, G, M) {
@@ -208,7 +213,10 @@ function buildGalvo(cfg, G, M) {
     box(14, 120, 22, M.chrome, sx * 22, 121 + cabH * 0.62, hd + 14, root);
     cyl(9, 4, M.steel, sx * 60, 121 + cabH * 0.62, hd + 7, root, "z");
     for (let i = 0; i < 7; i++) box(dw - 120, 7, 3, M.paintDark, sx * (dw / 2 + 4), 160 + i * 18, hd + 7, root);
+    for (const y of [121 + 70, 121 + cabH - 70]) hinge(sx * (W / 2 - 6), y, hd + 8, 70, M, root);
   }
+  for (const sx of [-1, 1]) for (const y of [121 + 30, 121 + cabH - 30]) for (const z of [-hd + 40, hd - 40]) screwHead(5, sx * (hw + 1), y, z, "x", M, root);
+  for (let i = 0; i < 4; i++) gland(-hw + 120 + i * 60, 121 - 4, -hd + 60, M, root);
   box(W + 2, 18, D + 2, M.accent, 0, T - 30 - 18, 0, root);
   /* decals: the laser warning label on the door and on the cabinet, the nameplate with the configured designation */
   function decal(w, h, draw, x, y, z, parent, ry = 0) {
@@ -247,6 +255,7 @@ function buildGalvo(cfg, G, M) {
   /* worktop: a 30 mm steel plate with T-slots */
   box(W + 30, 30, D + 30, M.steel, 0, T - 15, 0, root, { r: 4 });
   for (let i = -3; i <= 3; i++) box(W - 80, 2, 14, M.paintDark, 0, T + 0.5, i * (D / 8), root, { cast: false });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) screwHead(8, sx * (hw - 10), T + 3, sz * (hd - 10), "y", M, root);
   /* upper frame from the real 40 × 40 profile: four posts, the top rectangle */
   const top = H - 20, postH = top - T;
   const prof = G.profile40, pz = prof.userData.size[2];
@@ -412,6 +421,9 @@ function cabinet(parent, G, M, w, h, d, x, z, R) {
   box(w - 40, h - 130, 8, M.paint, 0, 80 + (h - 80) / 2, d / 2 + 3, c, { r: 3 });
   box(14, 120, 22, M.chrome, w / 2 - 60, 80 + (h - 80) * 0.55, d / 2 + 14, c);
   for (let i = 0; i < 6; i++) box(w - 140, 7, 3, M.paintDark, 0, 120 + i * 18, d / 2 + 8, c);
+  for (const y of [80 + 100, h - 100]) hinge(-w / 2 + 14, y, d / 2 + 8, 80, M, c);
+  for (let i = 0; i < 4; i++) gland(-w / 2 + 80 + i * 55, 76, -d / 4, M, c);
+  for (const y of [110, h - 40]) for (const zz of [-d / 2 + 30, d / 2 - 30]) screwHead(5, -w / 2 - 1, y, zz, "x", M, c);
   for (const zz of [-d * 0.2, d * 0.2]) part(G.fan50, M.paintDark, w / 2 + 6, h * 0.35, zz, c, { rot: [0, Math.PI / 2, 0], scale: [2.4, 2.4, 1] });
   tower(c, R, M, -w / 2 + 70, h, -d / 2 + 70);
   return c;
