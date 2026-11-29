@@ -77,6 +77,7 @@
     V.gl = true;
     renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputEncoding = T.sRGBEncoding; renderer.localClippingEnabled = true;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;   /* filmic roll-off keeps detail on white sheet metal */
     host.appendChild(renderer.domElement);
     const scene = new T.Scene(), pm = new T.PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture;
@@ -104,8 +105,11 @@
     function edges(g) { if (!edgeCache.has(g.uuid)) edgeCache.set(g.uuid, new T.EdgesGeometry(g, 30)); return edgeCache.get(g.uuid); }
     let byInst = new Map(), bounds = new T.Box3();
     function disposeRoot() { root.traverse((o) => { if (o.material && o.material.userData && o.material.userData.own) o.material.dispose(); }); root.clear(); }
+    /* per-build material variants (x-ray, wire, section), one clone per source material */
+    let swaps = new Map();
+    function swap(base, kind, edit, make) { const key = base.uuid + kind; if (!swaps.has(key)) { const m = make ? make() : base.clone(); if (edit) edit(m); m.userData.own = true; swaps.set(key, m); } return swaps.get(key); }
     function build() {
-      disposeRoot(); byInst = new Map();
+      disposeRoot(); byInst = new Map(); swaps = new Map();
       const p = S.project, mode = V.mode;
       const cen = new Map(p.stations.map((s) => [s.id, [s.x, s.z]]));
       p.instances.forEach((inst, k) => {
@@ -113,6 +117,20 @@
         if (V.isolate && inst.station !== V.isolate) return;
         const w = E.model.world(p, inst), g = new T.Group(); g.position.set(w.x, w.y, w.z); g.rotation.y = w.ry; g.userData.inst = inst.id;
         if (V.explode > 0) { const sc = cen.get(inst.station) || [0, 0]; const dx = w.x - sc[0], dz = w.z - sc[1], L = Math.hypot(dx, dz) || 1; g.position.x += dx / L * V.explode * 6; g.position.z += dz / L * V.explode * 6; g.position.y += (k % 5) * V.explode * 2.2; }
+        /* library modules: the detailed real-part builder (detail3d.js), shared with the configurator */
+        if (!c.param && globalThis.TEALDetail) {
+          const iw = +inst.params.w || c.dims[0], id = +inst.params.d || c.dims[1], ih = +inst.params.h || c.dims[2];
+          const dg = globalThis.TEALDetail.build(T, M, c.geom, iw, ih, id);
+          dg.traverse((o) => {
+            if (!o.isMesh) return; o.userData.inst = inst.id;
+            const base = o.material, glass = base.transparent && base.opacity < 0.5;
+            if (mode === 'xray' && !glass) o.material = swap(base, 'x', (m) => { m.transparent = true; m.opacity = 0.25; m.depthWrite = false; });
+            if (mode === 'wire') o.material = swap(base, 'w', null, () => new T.MeshBasicMaterial({ color: 0x33424a, wireframe: true }));
+            if (V.section) o.material = swap(o.material, 's', (m) => { m.clippingPlanes = clip; m.clipShadows = true; m.side = T.DoubleSide; });
+            if (mode === 'cad' && /Box/.test(o.geometry.type) && !glass) { const e = new T.LineSegments(edges(o.geometry), edgeMat); e.raycast = () => {}; o.add(e); }
+          });
+          g.add(dg); root.add(g); byInst.set(inst.id, g); return;
+        }
         shapesFor(c, inst).forEach((sh) => {
           let mat = M[sh.mat] || M.paint;
           if (mode === 'xray' && sh.mat !== 'glass') { mat = mat.clone(); mat.transparent = true; mat.opacity = 0.25; mat.depthWrite = false; mat.userData.own = true; }

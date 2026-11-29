@@ -21,7 +21,7 @@ export const ORDER = ['core/model.js', 'library/components.js', 'geometry/parame
 const dev = readFileSync(join(ROOT, 'os/index.html'), 'utf8');
 const want = [...dev.matchAll(/<script src="src\/([^"]+)"/g)].map((m) => m[1]);
 if (JSON.stringify(want) !== JSON.stringify(ORDER)) throw new Error('os/index.html script order differs from the build order: ' + want.join(', '));
-const scripts = [...LIBS.map((f) => readFileSync(join(ROOT, f), 'utf8')), ...ORDER.map((f) => readFileSync(join(ROOT, 'os/src', f), 'utf8'))]
+const scripts = [...LIBS.map((f) => readFileSync(join(ROOT, f), 'utf8')), readFileSync(join(ROOT, 'detail3d.js'), 'utf8'), ...ORDER.map((f) => readFileSync(join(ROOT, 'os/src', f), 'utf8'))]
   .map((s) => s.replace(/<\/script/gi, '<\\/script'));
 const hashes = scripts.map((s) => "'sha256-" + createHash('sha256').update(s, 'utf8').digest('base64') + "'");
 const css = readFileSync(join(ROOT, 'os/app.css'), 'utf8');
